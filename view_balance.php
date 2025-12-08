@@ -24,7 +24,7 @@ if (!isset($_SESSION['user_id'])) {
                                 <a href="index.html">
                                     <span><img src="\swam\assets\images\cabagan.png" alt="" height="100"></span>
                                 </a>
-                                <h3>Welcome Ike C. Tapitan!</h3>
+                                <h3>Welcome <?php echo $_SESSION['user_name']; ?>!</h3>
                                 <h4 class="btn btn-primary p-2">View Balance</h4>
                                 <p class="text-muted mb-4">View your accumulated points and available balance for withdrawals.</p>
                             </div>

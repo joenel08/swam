@@ -352,7 +352,7 @@ function getTotalKg($conn, $user_id)
                                 <a href="index.html">
                                     <span><img src="\swam\assets\images\cabagan.png" alt="" height="100"></span>
                                 </a>
-                                <h3>Welcome Ike C. Tapitan!</h3>
+                                <h3>Welcome <?php echo $_SESSION['user_name']; ?>!</h3>
                                 <h4 class="bg-primary p-2 text-white">Earn Points</h4>
                                 <p class="text-muted mb-4">Earn points by throwing waste (metal, non-metal,
                                     plastic) in our KIOSK Automated Trashbin. You will be able to see the total bottle
@@ -505,20 +505,20 @@ function getTotalKg($conn, $user_id)
             }, 500);
         }
 
-        function loadTotals() {
-            fetch('earn_points.php?load=1')
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        document.querySelector('.total-item_count').innerText = data.data.total_item_count;
-                        document.querySelector('.total-points').innerText = data.data.total_points;
-                    }
-                });
-        }
+        // function loadTotals() {
+        //     fetch('earn_points.php?load=1')
+        //         .then(res => res.json())
+        //         .then(data => {
+        //             if (data.success) {
+        //                 document.querySelector('.total-item_count').innerText = data.data.total_item_count;
+        //                 document.querySelector('.total-points').innerText = data.data.total_points;
+        //             }
+        //         });
+        // }
         
         // Add click event to simulate throwing waste
         document.addEventListener('DOMContentLoaded', function() {
-            loadTotals();
+            // loadTotals();
             
             // Add click event to the bin to simulate throwing waste
             document.querySelector('.bin-wrapper').addEventListener('click', function() {
@@ -526,11 +526,11 @@ function getTotalKg($conn, $user_id)
             });
             
             // Optional: Add keyboard event to simulate throwing waste with spacebar
-            document.addEventListener('keydown', function(e) {
-                if (e.code === 'Space') {
-                    addPoints(1); // Add 1 item
-                }
-            });
+            // document.addEventListener('keydown', function(e) {
+            //     if (e.code === 'Space') {
+            //         addPoints(1); // Add 1 item
+            //     }
+            // });
         });
     </script>
 </body>

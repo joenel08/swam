@@ -24,7 +24,7 @@ if (!isset($_SESSION['user_id'])) {
                                 <a href="index.html">
                                     <span><img src="\swam\assets\images\cabagan.png" alt="" height="100"></span>
                                 </a>
-                                <h3>Welcome Ike C. Tapitan!</h3>
+                                <h3>Welcome <?php echo $_SESSION['user_name']; ?>!</h3>
                                 <h4 class="bg-primary p-2 text-white">Withdraw</h4>
                                 <p class="text-muted mb-4">Withdraw/Purchase based on your accumulated points. Check equivalent items you can get. Enjoy!</p>
                             </div>
