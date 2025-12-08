@@ -37,15 +37,22 @@
                         <span>Price Equivalent Set-up</span>
                     </a>
                 </li>
- <li>
+                <li>
                     <a href="./index.php?page=user_list"
                         class="waves-effect nav-link nav-user_list">
-                       <i class="remixicon-user-3-line"></i>
+                        <i class="remixicon-user-3-line"></i>
                         <span>User List</span>
                     </a>
                 </li>
 
-               
+                <li>
+                    <a href="./index.php?page=janitors_list"
+                        class="waves-effect nav-link nav-janitors_list">
+                   
+                        <i class="remixicon-account-box-line"></i>
+                        <span>Janitors List</span>
+                    </a>
+                </li>
 
                 <li>
                     <a href="./index.php?page=withdrawal_list" class="waves-effect nav-link nav-withdrawal_list">
@@ -75,7 +82,7 @@
 
 
 <script>
-    $(document).ready(function () {
+    $(document).ready(function() {
         var page = '<?php echo isset($_GET['page']) ? $_GET['page'] : 'home' ?>';
         var s = '<?php echo isset($_GET['s']) ? $_GET['s'] : '' ?>';
 
@@ -105,6 +112,4 @@
 
         }
     });
-
-
 </script>

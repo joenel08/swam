@@ -69,7 +69,11 @@ if($action == 'fetch_bin_status'){
 		echo $save;
 }
 
-
+if($action == 'save_janitor'){
+	$save = $crud->save_janitor();
+	if($save)
+		echo $save;
+}
 if($action == 'save_points'){
 	$save = $crud->save_points();
 	if($save)

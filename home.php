@@ -4,50 +4,6 @@ session_start();
 
 // Include database connection
 include 'db_connect.php';
-
-// If RFID parameter is provided, process as API
-if (isset($_GET['rfid']) || isset($_POST['rfid'])) {
-    // Set JSON headers only for API calls
-    header('Content-Type: application/json');
-    header('Access-Control-Allow-Origin: *');
-    header('Access-Control-Allow-Methods: GET, POST');
-    
-    $rfid = isset($_GET['rfid']) ? $_GET['rfid'] : $_POST['rfid'];
-    $rfid = $conn->real_escape_string(trim($rfid)); // Fixed: use $conn instead of $this->db
-    
-    // Check RFID in database
-    $qry = $conn->query("SELECT * FROM user_list WHERE rfid_no = '$rfid' AND userStatus = 1");
-
-    if ($qry && $qry->num_rows > 0) {
-        $user = $qry->fetch_assoc();
-
-        // Save session for user
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['user_name'] = $user['firstname'] . " " . $user['middlename'] . " " . $user['lastname'] . " " . $user['extname'];
-
-        echo json_encode([
-            "success" => true,
-            "valid" => true,
-            "message" => "RFID recognized",
-            "user" => [
-                "id" => $user['id'],
-                "name" => $_SESSION['user_name'],
-                "email" => $user['email']
-            ],
-            "redirect_url" => "user_home.php"
-        ]);
-    } else {
-        echo json_encode([
-            "success" => false,
-            "valid" => false,
-            "message" => "RFID not found or user not active."
-        ]);
-    }
-    exit; // Stop execution after API response
-}else{
-
-// If no RFID parameter, show the normal HTML page
-// Don't set any headers here - let the browser detect HTML automatically
 ?>
 
 <!DOCTYPE html>
@@ -104,13 +60,27 @@ if (isset($_GET['rfid']) || isset($_POST['rfid'])) {
     }
 
     @keyframes wiggle {
-        0%, 100% { transform: rotate(0deg); }
-        25% { transform: rotate(3deg); }
-        50% { transform: rotate(-3deg); }
-        75% { transform: rotate(2deg); }
+
+        0%,
+        100% {
+            transform: rotate(0deg);
+        }
+
+        25% {
+            transform: rotate(3deg);
+        }
+
+        50% {
+            transform: rotate(-3deg);
+        }
+
+        75% {
+            transform: rotate(2deg);
+        }
     }
 
-    .bin-lid, .bin-lid-top {
+    .bin-lid,
+    .bin-lid-top {
         animation: wiggle 1s infinite alternate ease-in-out;
     }
 
@@ -158,24 +128,9 @@ if (isset($_GET['rfid']) || isset($_POST['rfid'])) {
         text-align: left;
         max-width: 200px;
     }
-    
-    /* API Status Indicator */
-    .api-status {
-        position: fixed;
-        top: 10px;
-        right: 10px;
-        background: #28a745;
-        color: white;
-        padding: 5px 10px;
-        border-radius: 5px;
-        font-size: 12px;
-        z-index: 1000;
-    }
 </style>
 
 <body>
-    <div class="api-status">API Ready</div>
-    
     <div class="account-pages mt-2 mb-5">
         <div class="container">
             <div class="card">
@@ -201,14 +156,6 @@ if (isset($_GET['rfid']) || isset($_POST['rfid'])) {
                         <p class="m-0 p-0 text-center text-muted">
                             When you tap your RFID card you will be redirected to your account and you may choose your desired action (View Balance, Earn Points and Withdraw Points)
                         </p>
-                        
-                        <!-- API Endpoint Info -->
-                        <div class="mt-3 p-3 bg-light rounded">
-                            <small class="text-muted">
-                                <strong>API Endpoint:</strong> <?php echo $_SERVER['PHP_SELF']; ?>?rfid=YOUR_RFID_CODE<br>
-                                <strong>Methods:</strong> GET or POST
-                            </small>
-                        </div>
                     </div>
                     <hr>
                     <h3 class="text-muted text-center">Current Trash Bin Status</h3>
@@ -279,13 +226,41 @@ if (isset($_GET['rfid']) || isset($_POST['rfid'])) {
             </div>
         </div>
     </div>
+    <!-- RFID Modal -->
+    <div class="modal fade" id="rfidModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Scan RFID Card</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center">
+                        <i class="fas fa-rfid fa-4x text-primary mb-3"></i>
+                        <p>Please tap your RFID card on the reader</p>
+                        <input type="text"
+                            class="form-control form-control-lg text-center"
+                            id="rfidInput"
+                            placeholder="RFID will auto-read"
+                            autocomplete="off"
+                            style="letter-spacing: 2px; font-weight: bold;">
+                        <div class="mt-3">
+                            <div class="spinner-border text-primary d-none" id="rfidSpinner" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <footer class="footer footer-alt">
         2025 &copy; <a href="" class="text-muted">Municipality of Cabagan - SWAM: A Smart Waste Management Solutions for Efficient Collection and Recycling Incentives</a>
     </footer>
 
     <?php include_once("partials/_footerPlugins.php"); ?>
-    
+
     <script>
         function updateDateTime() {
             const now = new Date();
@@ -321,7 +296,7 @@ if (isset($_GET['rfid']) || isset($_POST['rfid'])) {
                 } else if (percentage > 10) {
                     trashColor = 'orangered';
                     statusText = 'Half Full';
-                } 
+                }
 
                 document.getElementById(statusId).innerText = statusText;
                 document.getElementById(trashId).style.height = `${percentage}%`;
@@ -342,57 +317,200 @@ if (isset($_GET['rfid']) || isset($_POST['rfid'])) {
     </script>
 
     <script>
-        $(document).ready(function () {
-            let selectedAction = "";
+$(document).ready(function() {
+    // Show RFID modal immediately on page load
+    // $("#rfidModal").modal({
+    //     backdrop: 'static',
+    //     keyboard: false
+    // }).modal("show");
 
-            // When any button is clicked, show the modal and set action type
-            $(".action-btn").click(function () {
-                selectedAction = $(this).data("action");
-                $("#rfidModal").modal("show");
-                $("#rfidInput").val("").focus();
-            });
+    // Focus on RFID input
+    $("#rfidInput").focus();
 
-            // Handle RFID Input
-            $("#rfidInput").on("keypress", function (e) {
-                if (e.which === 13) {
-                    let rfidValue = $(this).val().trim();
-                    if (rfidValue !== "") {
-                        checkRFID(rfidValue, selectedAction);
+    // Track RFID input
+    let rfidBuffer = '';
+    let processing = false;
+
+    // Handle RFID Input
+    $("#rfidInput").on("input", function(e) {
+        let rfidValue = $(this).val().trim();
+        
+        // Clean RFID - handle duplicate issue
+        rfidValue = cleanRFID(rfidValue);
+        
+        // Update input with cleaned value
+        $(this).val(rfidValue);
+        
+        // Auto-process when we have exactly 10 characters
+        if (rfidValue.length === 10 && !processing) {
+            processRFID(rfidValue);
+        }
+    });
+
+    // Also handle keypress for RFID reader
+    $(document).on('keypress', function(e) {
+        // If not focused on input, focus and add the character
+        if (!$("#rfidInput").is(':focus')) {
+            e.preventDefault();
+            $("#rfidInput").focus();
+        }
+    });
+
+    // Function to clean RFID
+    function cleanRFID(rfid) {
+        // Remove non-numeric
+        rfid = rfid.replace(/\D/g, '');
+        
+        // Handle the duplicate issue (20 chars -> 10 chars)
+        if (rfid.length === 20) {
+            const firstHalf = rfid.substring(0, 10);
+            const secondHalf = rfid.substring(10);
+            
+            if (firstHalf === secondHalf) {
+                console.log("Fixed duplicate RFID:", rfid, "->", firstHalf);
+                return firstHalf;
+            }
+        }
+        
+        // If longer than 10, take first 10 digits
+        if (rfid.length > 10) {
+            rfid = rfid.substring(0, 10);
+        }
+        
+        return rfid;
+    }
+
+    // Function to process RFID
+    function processRFID(rfid) {
+        if (processing) return;
+        
+        processing = true;
+        
+        console.log("Processing RFID:", rfid);
+        
+        // Validate length
+        if (rfid.length !== 10) {
+            showError("Invalid RFID length. Expected 10 digits, got " + rfid.length);
+            processing = false;
+            return;
+        }
+
+        // Show spinner
+        $("#rfidSpinner").removeClass("d-none");
+
+        $.ajax({
+            url: "ajax.php?action=check_rfid",
+            type: "POST",
+            data: {
+                rfid: rfid
+            },
+            dataType: 'json',
+            success: function(response) {
+                console.log("Server response:", response);
+                
+                // Check if response is valid JSON object
+                if (typeof response !== 'object' || response === null) {
+                    console.error("Invalid response format:", response);
+                    showError("Invalid server response format");
+                    processing = false;
+                    $("#rfidSpinner").addClass("d-none");
+                    return;
+                }
+                
+                // Hide spinner
+                $("#rfidSpinner").addClass("d-none");
+                processing = false;
+
+                // Check if valid property exists and is true
+                if (response.valid === true) {
+                    console.log("RFID is valid, redirecting...");
+                    showSuccess("Welcome! Redirecting...", function() {
+                        window.location.href = 'user_home.php';
+                    });
+                } else {
+                    console.log("RFID is invalid:", response.message);
+                    showError(response.message || "RFID not recognized");
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error("AJAX Error:", error);
+                console.error("Status:", status);
+                console.error("Response:", xhr.responseText);
+                
+                // Hide spinner
+                $("#rfidSpinner").addClass("d-none");
+                processing = false;
+                
+                // Try to parse error response
+                let errorMsg = "Server connection failed";
+                try {
+                    const errorResponse = JSON.parse(xhr.responseText);
+                    errorMsg = errorResponse.message || errorMsg;
+                } catch (e) {
+                    // If response is HTML instead of JSON
+                    if (xhr.responseText.includes('<br')) {
+                        errorMsg = "Server error. Check PHP configuration.";
                     }
                 }
-            });
-
-            // Function to Check RFID in Database
-            function checkRFID(rfid, action) {
-                $.ajax({
-                    url: "ajax.php?action=check_rfid",
-                    type: "POST",
-                    data: { rfid: rfid },
-                    dataType: "json",
-                    success: function (response) {
-                        if (response.valid) {
-                            window.location.href = 'user_home.php';
-                        } else {
-                            Swal.fire({
-                                icon: "error",
-                                title: "Invalid RFID",
-                                text: response.message || "RFID is either not registered or invalid!",
-                                confirmButtonColor: "#d33"
-                            });
-                        }
-                    },
-                    error: function () {
-                        Swal.fire({
-                            icon: "error",
-                            title: "Error",
-                            text: "Could not connect to server. Try again!",
-                            confirmButtonColor: "#d33"
-                        });
-                    }
-                });
+                
+                showError(errorMsg);
             }
         });
-    </script>
+    }
+
+    // Helper functions for showing messages
+    function showSuccess(message, callback) {
+        // Clear any existing modals first
+        Swal.close();
+        
+        Swal.fire({
+            type: "success",
+            title: "Success!",
+            text: message,
+            timer: 2000,
+            showConfirmButton: false,
+            allowOutsideClick: false
+        }).then(() => {
+            if (callback && typeof callback === 'function') {
+                callback();
+            }
+        });
+    }
+
+    function showError(message) {
+        // Clear any existing modals first
+        Swal.close();
+        
+        Swal.fire({
+            type: "error",
+            title: "Error",
+            text: message,
+            confirmButtonColor: "#d33",
+            allowOutsideClick: false
+        }).then(() => {
+            // Clear input and refocus
+            $("#rfidInput").val("").focus();
+        });
+    }
+
+    // Auto-focus on modal show
+    $('#rfidModal').on('shown.bs.modal', function() {
+        $('#rfidInput').focus();
+    });
+
+    // Clear input when modal is hidden
+    $('#rfidModal').on('hidden.bs.modal', function() {
+        $('#rfidInput').val('');
+        processing = false;
+        setTimeout(() => {
+            $("#rfidModal").modal("show");
+        }, 100);
+    });
+    
+    
+});
+
+</script>
 </body>
+
 </html>
-<?php } ?>
